@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Schedule Manager</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-panel">
+        <div class="brand">
+          <div class="brand-mark">SM</div>
+          <div>
+            <h1>Schedule Manager</h1>
+            <p>5分単位の1日スケジュール</p>
+          </div>
+        </div>
+
+        <section class="panel-section">
+          <div class="date-card">
+            <button class="icon-button" id="prevDay" aria-label="前日">‹</button>
+            <input type="date" id="datePicker" />
+            <button class="icon-button" id="nextDay" aria-label="翌日">›</button>
+          </div>
+          <button class="secondary-button" id="todayButton">今日へ移動</button>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>Google連携</h2>
+            <span id="syncState" class="status-pill">未接続</span>
+          </div>
+          <label>
+            OAuth Client ID
+            <input id="clientIdInput" type="text" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+          </label>
+          <label>
+            API Key
+            <input id="apiKeyInput" type="password" placeholder="AIza..." />
+          </label>
+          <label>
+            カレンダー名
+            <input id="calendarNameInput" type="text" value="Schedule Manager" />
+          </label>
+          <div class="button-row">
+            <button id="saveConfigButton" class="secondary-button">設定保存</button>
+            <button id="connectButton" class="primary-button">接続</button>
+          </div>
+          <button id="disconnectButton" class="ghost-button">切断</button>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>通知</h2>
+            <span id="notificationState" class="status-pill">未許可</span>
+          </div>
+          <button id="enableNotificationsButton" class="secondary-button">ブラウザ通知を許可</button>
+          <p class="hint">Google通知は開始10分前のリマインダーとして同期します。終了10分前はアプリ起動中のブラウザ通知で動作します。</p>
+        </section>
+
+        <section class="panel-section summary-section">
+          <h2>当日の状況</h2>
+          <dl>
+            <div>
+              <dt>予定</dt>
+              <dd id="eventCount">0件</dd>
+            </div>
+            <div>
+              <dt>予定時間</dt>
+              <dd id="busyTotal">0時間</dd>
+            </div>
+            <div>
+              <dt>空き時間</dt>
+              <dd id="freeTotal">24時間</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="weekdayLabel">水曜日</p>
+            <h2 id="dayTitle">2026年6月3日</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="refreshButton" class="secondary-button">同期</button>
+            <button id="newEventButton" class="primary-button">予定を追加</button>
+          </div>
+        </header>
+
+        <div class="timeline-wrap">
+          <div class="timeline-head">
+            <span>時刻</span>
+            <span>予定・空き時間</span>
+          </div>
+          <div class="timeline" id="timeline" aria-label="1日のタイムライン"></div>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="eventDialog">
+      <form method="dialog" id="eventForm">
+        <div class="dialog-head">
+          <h2 id="dialogTitle">予定</h2>
+          <button class="icon-button dialog-close" type="button" aria-label="閉じる">×</button>
+        </div>
+        <input type="hidden" id="eventId" />
+        <input type="hidden" id="recurringEventId" />
+        <label>
+          予定名
+          <input id="eventTitle" type="text" required maxlength="80" />
+        </label>
+        <div class="form-grid">
+          <label>
+            開始時刻
+            <input id="startTime" type="time" step="300" required />
+          </label>
+          <label>
+            終了時刻
+            <input id="endTime" type="time" step="300" required />
+          </label>
+        </div>
+        <label>
+          メモ
+          <textarea id="eventMemo" rows="4"></textarea>
+        </label>
+        <fieldset>
+          <legend>通知設定</legend>
+          <label class="check-row">
+            <input id="notifyStart" type="checkbox" />
+            開始10分前通知
+          </label>
+          <label class="check-row">
+            <input id="notifyEnd" type="checkbox" />
+            終了10分前通知
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>繰り返し</legend>
+          <div class="segmented">
+            <label><input type="radio" name="repeatType" value="none" checked />なし</label>
+            <label><input type="radio" name="repeatType" value="daily" />毎日</label>
+            <label><input type="radio" name="repeatType" value="weekly" />毎週</label>
+          </div>
+          <div class="weekday-grid" id="weekdayGrid">
+            <label><input type="checkbox" value="MO" />月</label>
+            <label><input type="checkbox" value="TU" />火</label>
+            <label><input type="checkbox" value="WE" />水</label>
+            <label><input type="checkbox" value="TH" />木</label>
+            <label><input type="checkbox" value="FR" />金</label>
+            <label><input type="checkbox" value="SA" />土</label>
+            <label><input type="checkbox" value="SU" />日</label>
+          </div>
+          <label>
+            終了日
+            <input id="repeatUntil" type="date" />
+          </label>
+        </fieldset>
+        <fieldset id="recurrenceScopeField" class="hidden">
+          <legend>編集・削除の対象</legend>
+          <div class="segmented">
+            <label><input type="radio" name="recurrenceScope" value="single" checked />この予定のみ</label>
+            <label><input type="radio" name="recurrenceScope" value="following" />この予定以降</label>
+            <label><input type="radio" name="recurrenceScope" value="all" />すべて</label>
+          </div>
+        </fieldset>
+        <p id="formError" class="form-error"></p>
+        <div class="dialog-actions">
+          <button id="deleteButton" class="danger-button" type="button">削除</button>
+          <span></span>
+          <button class="secondary-button dialog-close" type="button">キャンセル</button>
+          <button id="saveEventButton" class="primary-button" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+    <script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+    <script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+  </body>
+</html>
