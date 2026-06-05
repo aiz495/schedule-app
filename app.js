@@ -5,6 +5,7 @@ const LOCAL_EVENTS_KEY = "schedule-manager-local-events";
 const SLOT_MINUTES = 5;
 const SLOT_COUNT = 288;
 const SLOT_HEIGHT = 10;
+const TIMELINE_PAD = 18;
 const WEEKDAYS = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
 
 let gapiReady = false;
@@ -54,6 +55,7 @@ function bindElements() {
     "clientIdInput",
     "apiKeyInput",
     "calendarNameInput",
+    "googleSettings",
     "saveConfigButton",
     "connectButton",
     "disconnectButton",
@@ -115,6 +117,7 @@ function loadSettings() {
   els.clientIdInput.value = settings.clientId || "";
   els.apiKeyInput.value = settings.apiKey || "";
   els.calendarNameInput.value = settings.calendarName || "Schedule Manager";
+  els.googleSettings.open = !settings.clientId || !settings.apiKey;
 }
 
 function saveSettings() {
@@ -276,7 +279,7 @@ function renderTimeline() {
   for (let hour = 0; hour <= 24; hour += 1) {
     const label = document.createElement("div");
     label.className = "time-label";
-    label.style.top = `${hour * 12 * SLOT_HEIGHT}px`;
+    label.style.top = `${TIMELINE_PAD + hour * 12 * SLOT_HEIGHT}px`;
     label.textContent = `${String(hour).padStart(2, "0")}:00`;
     labels.append(label);
   }
@@ -326,7 +329,7 @@ function renderEventBlock(event) {
 }
 
 function positionNode(node, start, end) {
-  const top = minutesSinceStart(start) / SLOT_MINUTES * SLOT_HEIGHT;
+  const top = TIMELINE_PAD + minutesSinceStart(start) / SLOT_MINUTES * SLOT_HEIGHT;
   const height = Math.max(((end - start) / 60000 / SLOT_MINUTES) * SLOT_HEIGHT - 3, 24);
   node.style.top = `${top}px`;
   node.style.height = `${height}px`;
@@ -389,10 +392,10 @@ function cancelSelection() {
 function drawSelection() {
   const { startSlot, endSlot } = getSelectionSlots();
   const start = dateWithTime(selectedDate, slotToTime(startSlot));
-  const end = dateWithTime(selectedDate, slotToTime(endSlot));
-  selection.element.style.top = `${startSlot * SLOT_HEIGHT}px`;
+  const end = slotToDisplayTime(endSlot);
+  selection.element.style.top = `${TIMELINE_PAD + startSlot * SLOT_HEIGHT}px`;
   selection.element.style.height = `${Math.max((endSlot - startSlot) * SLOT_HEIGHT, SLOT_HEIGHT)}px`;
-  selection.element.textContent = `${formatTime(start)}-${formatTime(end)}`;
+  selection.element.textContent = `${formatTime(start)}-${end}`;
 }
 
 function getSelectionSlots() {
@@ -406,7 +409,8 @@ function getSelectionSlots() {
 
 function slotFromPointer(pointerEvent) {
   const rect = pointerEvent.currentTarget.getBoundingClientRect();
-  const y = Math.max(0, Math.min(rect.height - 1, pointerEvent.clientY - rect.top));
+  const timelineHeight = SLOT_COUNT * SLOT_HEIGHT;
+  const y = Math.max(0, Math.min(timelineHeight - 1, pointerEvent.clientY - rect.top - TIMELINE_PAD));
   return Math.floor(y / SLOT_HEIGHT);
 }
 
@@ -708,6 +712,10 @@ function formatTime(date) {
 function slotToTime(slot) {
   const total = slot * SLOT_MINUTES;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function slotToDisplayTime(slot) {
+  return slot >= SLOT_COUNT ? "24:00" : slotToTime(slot);
 }
 
 function minutesSinceStart(date) {

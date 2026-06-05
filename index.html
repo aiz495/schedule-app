@@ -26,29 +26,31 @@
           <button class="secondary-button" id="todayButton">今日へ移動</button>
         </section>
 
-        <section class="panel-section">
-          <div class="section-heading">
-            <h2>Google連携</h2>
+        <details class="panel-section collapsible-section" id="googleSettings">
+          <summary>
+            <span class="summary-title">Google連携</span>
             <span id="syncState" class="status-pill">未接続</span>
+          </summary>
+          <div class="collapsible-content">
+            <label>
+              OAuth Client ID
+              <input id="clientIdInput" type="text" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+            </label>
+            <label>
+              API Key
+              <input id="apiKeyInput" type="password" placeholder="AIza..." />
+            </label>
+            <label>
+              カレンダー名
+              <input id="calendarNameInput" type="text" value="Schedule Manager" />
+            </label>
+            <div class="button-row">
+              <button id="saveConfigButton" class="secondary-button">設定保存</button>
+              <button id="connectButton" class="primary-button">接続</button>
+            </div>
+            <button id="disconnectButton" class="ghost-button">切断</button>
           </div>
-          <label>
-            OAuth Client ID
-            <input id="clientIdInput" type="text" placeholder="xxxxxxxx.apps.googleusercontent.com" />
-          </label>
-          <label>
-            API Key
-            <input id="apiKeyInput" type="password" placeholder="AIza..." />
-          </label>
-          <label>
-            カレンダー名
-            <input id="calendarNameInput" type="text" value="Schedule Manager" />
-          </label>
-          <div class="button-row">
-            <button id="saveConfigButton" class="secondary-button">設定保存</button>
-            <button id="connectButton" class="primary-button">接続</button>
-          </div>
-          <button id="disconnectButton" class="ghost-button">切断</button>
-        </section>
+        </details>
 
         <section class="panel-section">
           <div class="section-heading">
