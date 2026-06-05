@@ -61,23 +61,27 @@
           <p class="hint">Google通知は開始10分前のリマインダーとして同期します。終了10分前はアプリ起動中のブラウザ通知で動作します。</p>
         </section>
 
-        <section class="panel-section summary-section">
-          <h2>当日の状況</h2>
-          <dl>
-            <div>
-              <dt>予定</dt>
-              <dd id="eventCount">0件</dd>
-            </div>
-            <div>
-              <dt>予定時間</dt>
-              <dd id="busyTotal">0時間</dd>
-            </div>
-            <div>
-              <dt>空き時間</dt>
-              <dd id="freeTotal">24時間</dd>
-            </div>
-          </dl>
-        </section>
+        <details class="panel-section collapsible-section summary-section">
+          <summary>
+            <span class="summary-title">当日の状況</span>
+          </summary>
+          <div class="collapsible-content">
+            <dl>
+              <div>
+                <dt>予定</dt>
+                <dd id="eventCount">0件</dd>
+              </div>
+              <div>
+                <dt>予定時間</dt>
+                <dd id="busyTotal">0時間</dd>
+              </div>
+              <div>
+                <dt>空き時間</dt>
+                <dd id="freeTotal">24時間</dd>
+              </div>
+            </dl>
+          </div>
+        </details>
       </aside>
 
       <main class="main-panel">
